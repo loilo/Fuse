@@ -147,7 +147,7 @@ class FuseIndex implements JsonSerializable
 
     public function getValueForItemAtKeyId(array $item, $keyId)
     {
-        return $item[$this->keysMap[$keyId]];
+        return $item[$this->keysMap[$keyId]] ?? null;
     }
 
     public function size(): int

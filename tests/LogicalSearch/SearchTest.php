@@ -94,3 +94,24 @@ it('searches with logical OR with the same query across fields for wood', functi
     // we get the top three results scored based matches from all their fields
     expect(($this->idx)(array_slice($result, 0, 3)))->toEqual([4, 3, 5]);
 });
+
+it('skips empty and null fields in extended logical searches', function () {
+    $fuse = new Fuse(
+        [
+            ['name' => '', 'vorname' => 'Alice'],
+            ['name' => 'Bob', 'vorname' => ''],
+            ['name' => null, 'vorname' => 'Carol'],
+        ],
+        [
+            'keys' => ['name', 'vorname'],
+            'useExtendedSearch' => true,
+            'includeMatches' => true,
+            'includeScore' => true,
+        ]
+    );
+
+    expect($fuse->search(['name' => '=whatever']))->toBe([]);
+    $result = $fuse->search(['vorname' => '=Alice']);
+    expect($result)->toHaveCount(1);
+    expect($result[0]['matches'][0]['indices'])->toBe([[0, 4]]);
+});
